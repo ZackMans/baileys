@@ -1,6 +1,6 @@
 <h1 align='center'><img alt="Baileys logo" src="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/logo.png" height="75"/></h1>
 
-<div align='center'>Baileys is a WebSockets-based TypeScript library for interacting with the WhatsApp Web API.</div>
+<div align='center'>Baileys is a WebSockets-based TypeScript library for interacting with the WhatsApp Web API Modification By ZackMans.</div>
 
 
 
@@ -56,17 +56,17 @@ To run the example script, download or clone the repo and then type the followin
 
 Use the stable version:
 ```
-yarn add @whiskeysockets/baileys
+yarn add @zackmans/baileys
 ```
 
-Use the edge version (no guarantee of stability, but latest fixes + features)
+Use the edge version (no guarantee of stability, but latest fixes + features) (mod)
 ```
-yarn add github:WhiskeySockets/Baileys
+yarn add github:ZackMans/baileys
 ```
 
 Then import your code using:
-```ts 
-import makeWASocket from '@whiskeysockets/baileys'
+```javascript 
+import makeWASocket from '@zackmans/baileys'
 ```
 
 # Links
@@ -113,6 +113,14 @@ import makeWASocket from '@whiskeysockets/baileys'
         - [Image Message](#image-message)
         - [View Once Message](#view-once-message)
         - [Album Message](#album-message)
+    - [Event Message](#event-message)
+    - [Poll Result Message](#poll-result-message)
+    - [Simple Interactive Message](#simple-interactive-message)
+    - [Interactive Message with Native Flow](#interactive-message-with-native-flow)
+    - [Interactive Message with Thumbnail](#interactive-message-with-thumbnail)
+    - [Product Message](#product-message)
+    - [Interactive Message with Document Buffer](#interactive-message-with-document-buffer)
+    - [Request Payment Message](#request-payment-message)
 - [Modify Messages](#modify-messages)
     - [Delete Messages (for everyone)](#deleting-messages-for-everyone)
     - [Custom Message ID](#custom-message-id)
@@ -175,6 +183,8 @@ import makeWASocket from '@whiskeysockets/baileys'
     - [Update Groups Add Privacy](#update-groups-add-privacy)
     - [Update Default Disappearing Mode](#update-default-disappearing-mode)
 - [Broadcast Lists & Stories](#broadcast-lists--stories)
+    - [Send Group Stories](#send-group--stories)
+    - [Send Stories With Mentions](#send-stories-with-mentions)
     - [Send Broadcast & Stories](#send-broadcast--stories)
     - [Query a Broadcast List's Recipients & Name](#query-a-broadcast-lists-recipients--name)
 - [Writing Custom Functionality](#writing-custom-functionality)
@@ -197,8 +207,8 @@ WhatsApp provides a multi-device API that allows Baileys to be authenticated as 
 > [!TIP]
 > You can customize browser name if you connect with **QR-CODE**, with `Browser` constant, we have some browsers config, **see [here](https://baileys.whiskeysockets.io/types/BrowsersMap.html)**
 
-```ts
-import makeWASocket from '@whiskeysockets/baileys'
+```javascript
+import makeWASocket from '@zackmans/baileys'
 
 const sock = makeWASocket({
     // can provide additional config here
@@ -217,8 +227,8 @@ If the connection is successful, you will see a QR code printed on your terminal
 
 The phone number can't have `+` or `()` or `-`, only numbers, you must provide country code
 
-```ts
-import makeWASocket from '@whiskeysockets/baileys'
+```javascript
+import makeWASocket from '@zackmans/baileys'
 
 const sock = makeWASocket({
     // can provide additional config here
@@ -238,7 +248,7 @@ if (!sock.authState.creds.registered) {
 2. Baileys, by default, use chrome browser config
     - If you'd like to emulate a desktop connection (and receive more message history), this browser setting to your Socket config:
 
-```ts
+```javascript
 const sock = makeWASocket({
     ...otherOpts,
     // can use Windows, Ubuntu here too
@@ -252,7 +262,7 @@ const sock = makeWASocket({
 ### Caching Group Metadata (Recommended)
 - If you use baileys for groups, we recommend you to set `cachedGroupMetadata` in socket config, you need to implement a cache like this:
 
-    ```ts
+    ```javascript
     const groupCache = new NodeCache({stdTTL: 5 * 60, useClones: false})
 
     const sock = makeWASocket({
@@ -272,7 +282,7 @@ const sock = makeWASocket({
 
 ### Improve Retry System & Decrypt Poll Votes
 - If you want to improve sending message, retrying when error occurs and decrypt poll votes, you need to have a store and set `getMessage` config in socket like this:
-    ```ts
+    ```javascript
     const sock = makeWASocket({
         getMessage: async (key) => await getMessageFromStore(key)
     })
@@ -280,7 +290,7 @@ const sock = makeWASocket({
 
 ### Receive Notifications in Whatsapp App
 - If you want to receive notifications in whatsapp app, set `markOnlineOnConnect` to `false`
-    ```ts
+    ```javascript
     const sock = makeWASocket({
         markOnlineOnConnect: false
     })
@@ -290,8 +300,8 @@ const sock = makeWASocket({
 You obviously don't want to keep scanning the QR code every time you want to connect. 
 
 So, you can load the credentials to log back in:
-```ts
-import makeWASocket, { useMultiFileAuthState } from '@whiskeysockets/baileys'
+```javascript
+import makeWASocket, { useMultiFileAuthState } from '@zackmans/baileys'
 
 const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys')
 
@@ -318,7 +328,7 @@ They're all nicely typed up, so you shouldn't have any issues with an Intellisen
 > **The events are [these](https://baileys.whiskeysockets.io/types/BaileysEventMap.html)**, it's important you see all events
 
 You can listen to these events like this:
-```ts
+```javascript
 const sock = makeWASocket()
 sock.ev.on('messages.upsert', ({ messages }) => {
     console.log('got messages', messages)
@@ -330,8 +340,8 @@ sock.ev.on('messages.upsert', ({ messages }) => {
 > [!NOTE]
 > This example includes basic auth storage too
 
-```ts
-import makeWASocket, { DisconnectReason, useMultiFileAuthState } from '@whiskeysockets/baileys'
+```javascript
+import makeWASocket, { DisconnectReason, useMultiFileAuthState } from '@zackmans/baileys'
 import { Boom } from '@hapi/boom'
 
 async function connectToWhatsApp () {
@@ -377,7 +387,7 @@ connectToWhatsApp()
 
 - By default poll votes are encrypted and handled in `messages.update`
 - That's a simple example
-```ts
+```javascript
 sock.ev.on('messages.update', event => {
     for(const { key, update } of event) {
         if(update.pollUpdates) {
@@ -412,8 +422,8 @@ sock.ev.on('messages.update', event => {
 
 It can be used as follows:
 
-```ts
-import makeWASocket, { makeInMemoryStore } from '@whiskeysockets/baileys'
+```javascript
+import makeWASocket, { makeInMemoryStore } from '@zackmans/baileys'
 // the store maintains the data of the WA connection in memory
 // can be written out to a file & read from it
 const store = makeInMemoryStore({ })
@@ -465,7 +475,7 @@ The store also provides some simple functions such as `loadMessages` that utiliz
     - **[Here](https://baileys.whiskeysockets.io/types/AnyMessageContent.html) you can see all message contents supported, like text message**
     - **[Here](https://baileys.whiskeysockets.io/types/MiscMessageGenerationOptions.html) you can see all options supported, like quote message**
 
-    ```ts
+    ```javascript
     const jid: string
     const content: AnyMessageContent
     const options: MiscMessageGenerationOptions
@@ -476,18 +486,18 @@ The store also provides some simple functions such as `loadMessages` that utiliz
 ### Non-Media Messages
 
 #### Text Message
-```ts
+```javascript
 await sock.sendMessage(jid, { text: 'hello word' })
 ```
 
 #### Quote Message (works with all types)
-```ts
+```javascript
 await sock.sendMessage(jid, { text: 'hello word' }, { quoted: message })
 ```
 
 #### Mention User (works with most types)
 - @number is to mention in text, it's optional
-```ts
+```javascript
 await sock.sendMessage(
     jid,
     {
@@ -499,7 +509,7 @@ await sock.sendMessage(
 
 #### Mention All User (works with most types)
 - @number is to mention in text, it's optional
-```ts
+```javascript
 await sock.sendMessage(
     jid,
     {
@@ -511,13 +521,13 @@ await sock.sendMessage(
 
 #### Forward Messages
 - You need to have message object, can be retrieved from [store](#implementing-a-data-store) or use a [message](https://baileys.whiskeysockets.io/types/WAMessage.html) object
-```ts
+```javascript
 const msg = getMessageFromStore() // implement this on your end
 await sock.sendMessage(jid, { forward: msg }) // WA forward the message!
 ```
 
 #### Location Message
-```ts
+```javascript
 await sock.sendMessage(
     jid, 
     {
@@ -529,7 +539,7 @@ await sock.sendMessage(
 )
 ```
 #### Contact Message
-```ts
+```javascript
 const vcard = 'BEGIN:VCARD\n' // metadata of the contact card
             + 'VERSION:3.0\n' 
             + 'FN:Jeff Singh\n' // full name
@@ -550,7 +560,7 @@ await sock.sendMessage(
 
 #### Reaction Message
 - You need to pass the key of message, you can retrieve from [store](#implementing-a-data-store) or use a [key](https://baileys.whiskeysockets.io/types/WAMessageKey.html) object
-```ts
+```javascript
 await sock.sendMessage(
     jid,
     {
@@ -573,7 +583,7 @@ await sock.sendMessage(
 | 7d     | 604.800       |
 | 30d    | 2.592.000     |
 
-```ts
+```javascript
 await sock.sendMessage(
     jid,
     {
@@ -587,7 +597,7 @@ await sock.sendMessage(
 ```
 
 #### Poll Message
-```ts
+```javascript
 await sock.sendMessage(
     jid,
     {
@@ -607,7 +617,7 @@ await sock.sendMessage(
 2. Baileys has a function to generate the content for these link previews
 3. To enable this function's usage, add `link-preview-js` as a dependency to your project with `yarn add link-preview-js`
 4. Send a link:
-```ts
+```javascript
 await sock.sendMessage(
     jid,
     {
@@ -630,7 +640,7 @@ Sending media (video, stickers, images) is easier & more efficient than ever.
 
 #### Gif Message
 - Whatsapp doesn't support `.gif` files, that's why we send gifs as common `.mp4` video with `gifPlayback` flag
-```ts
+```javascript
 await sock.sendMessage(
     jid, 
     { 
@@ -642,7 +652,7 @@ await sock.sendMessage(
 ```
 
 #### Video Message
-```ts
+```javascript
 await sock.sendMessage(
     id, 
     { 
@@ -667,7 +677,7 @@ await sock.sendMessage(
     ```bash
     ffmpeg -i input.mp4 -avoid_negative_ts make_zero -ac 1 output.ogg
     ```
-```ts
+```javascript
 await sock.sendMessage(
     jid, 
     {
@@ -680,7 +690,7 @@ await sock.sendMessage(
 ```
 
 #### Image Message
-```ts
+```javascript
 await sock.sendMessage(
     id, 
     { 
@@ -696,7 +706,7 @@ await sock.sendMessage(
 
 - You can send all messages above as `viewOnce`, you only need to pass `viewOnce: true` in content object
 
-```ts
+```javascript
 await sock.sendMessage(
     id, 
     { 
@@ -713,7 +723,7 @@ await sock.sendMessage(
 
 - Send multiple images in a single album message
 
-```ts
+```javascript
 await sock.sendMessage(jid, { 
     albumMessage: [
         { image: okray, caption: "Foto pertama" },
@@ -722,11 +732,300 @@ await sock.sendMessage(jid, {
 }, { quoted: m });
 ```
 
+### Event Message
+Create and send WhatsApp event invitations:
+
+```javascript
+await sock.sendMessage(jid, { 
+    eventMessage: { 
+        isCanceled: false, 
+        name: "Hello World", 
+        description: "zackmans", 
+        location: { 
+            degreesLatitude: 0, 
+            degreesLongitude: 0, 
+            name: "rowrrrr" 
+        }, 
+        joinLink: "https://call.whatsapp.com/video/zackmans", 
+        startTime: "1763019000", 
+        endTime: "1763026200", 
+        extraGuestsAllowed: false 
+    } 
+}, { quoted: m });
+```
+
+### Poll Result Message
+Display poll results with vote counts:
+
+```javascript
+await sock.sendMessage(jid, { 
+    pollResultMessage: { 
+        name: "Hello World", 
+        pollVotes: [
+            {
+                optionName: "TEST 1",
+                optionVoteCount: "112233"
+            },
+            {
+                optionName: "TEST 2",
+                optionVoteCount: "1"
+            }
+        ] 
+    } 
+}, { quoted: m });
+```
+
+### Simple Interactive Message
+Send basic interactive messages with copy button functionality:
+
+```javascript
+await sock.sendMessage(jid, {
+    interactiveMessage: {
+        title: "Hello World",
+        footer: "telegram: @zackmans ",
+        buttons: [
+            {
+                name: "cta_copy",
+                buttonParamsJson: JSON.stringify({
+                    display_text: "copy code",
+                    id: "123456789",              
+                    copy_code: "ABC123XYZ"
+                })
+            }
+        ]
+    }
+}, { quoted: m });
+```
+
+### Interactive Message with Native Flow
+Send interactive messages with buttons, copy actions, and native flow features:
+
+```javascript
+await sock.sendMessage(jid, {    
+    interactiveMessage: {      
+        title: "Hello World",      
+        footer: "telegram: @zackmans",      
+        image: { url: "https://example.com/image.jpg" },      
+        nativeFlowMessage: {        
+            messageParamsJson: JSON.stringify({          
+                limited_time_offer: {            
+                    text: "idk hummmm?",            
+                    url: "t.me/zackmans",            
+                    copy_code: "zackmans 1437",            
+                    expiration_time: Date.now() * 999          
+                },          
+                bottom_sheet: {            
+                    in_thread_buttons_limit: 2,            
+                    divider_indices: [1, 2, 3, 4, 5, 999],            
+                    list_title: "zackmans",            
+                    button_title: "zackmans"          
+                },          
+                tap_target_configuration: {            
+                    title: " X ",            
+                    description: "bomboclard",            
+                    canonical_url: "https://t.me/zackmans",            
+                    domain: "shop.example.com",            
+                    button_index: 0          
+                }        
+            }),        
+            buttons: [          
+                {            
+                    name: "single_select",            
+                    buttonParamsJson: JSON.stringify({              
+                        has_multiple_buttons: true            
+                    })          
+                },          
+                {            
+                    name: "call_permission_request",            
+                    buttonParamsJson: JSON.stringify({              
+                        has_multiple_buttons: true            
+                    })          
+                },          
+                {            
+                    name: "single_select",            
+                    buttonParamsJson: JSON.stringify({              
+                        title: "Hello World",              
+                        sections: [                
+                            {                  
+                                title: "title",                  
+                                highlight_label: "label",                  
+                                rows: [                    
+                                    {                      
+                                        title: "@zackmans",                      
+                                        description: "love you",                      
+                                        id: "row_2"                    
+                                    }                  
+                                ]                
+                            }              
+                        ],              
+                        has_multiple_buttons: true            
+                    })          
+                },          
+                {            
+                    name: "cta_copy",            
+                    buttonParamsJson: JSON.stringify({              
+                        display_text: "copy code",              
+                        id: "123456789",              
+                        copy_code: "ABC123XYZ"            
+                    })          
+                }        
+            ]      
+        }    
+    }  
+}, { quoted: m });
+```
+
+### Interactive Message with Thumbnail
+Send interactive messages with thumbnail image and copy button:
+
+```javascript
+await sock.sendMessage(jid, {
+    interactiveMessage: {
+        title: "Hello World",
+        footer: "telegram: @zackmans",
+        image: { url: "https://example.com/image.jpg" },
+        buttons: [
+            {
+                name: "cta_copy",
+                buttonParamsJson: JSON.stringify({
+                    display_text: "copy code",
+                    id: "123456789",
+                    copy_code: "ABC123XYZ"
+                })
+            }
+        ]
+    }
+}, { quoted: m });
+```
+
+### Product Message
+Send product catalog messages with buttons and merchant information:
+
+```javascript
+await sock.sendMessage(jid, {
+    productMessage: {
+        title: "Produk Contoh",
+        description: "Ini adalah deskripsi produk",
+        thumbnail: { url: "https://example.com/image.jpg" },
+        productId: "PROD001",
+        retailerId: "RETAIL001",
+        url: "https://example.com/product",
+        body: "Detail produk",
+        footer: "Harga spesial",
+        priceAmount1000: 50000,
+        currencyCode: "USD",
+        buttons: [
+            {
+                name: "cta_url",
+                buttonParamsJson: JSON.stringify({
+                    display_text: "Beli Sekarang",
+                    url: "https://example.com/buy"
+                })
+            }
+        ]
+    }
+}, { quoted: m });
+```
+
+### Interactive Message with Document Buffer
+Send interactive messages with document from buffer (file system) - **Note: Documents only support buffer**:
+
+```javascript
+await sock.sendMessage(jid, {
+    interactiveMessage: {
+        title: "Hello World",
+        footer: "telegram: @zackmans",
+        document: fs.readFileSync("./package.json"),
+        mimetype: "application/pdf",
+        fileName: "zackmans.pdf",
+        jpegThumbnail: fs.readFileSync("./document.jpeg"),
+        contextInfo: {
+            mentionedJid: [jid],
+            forwardingScore: 777,
+            isForwarded: false
+        },
+        externalAdReply: {
+            title: "shenń Bot",
+            body: "anu team",
+            mediaType: 3,
+            thumbnailUrl: "https://example.com/image.jpg",
+            mediaUrl: " X ",
+            sourceUrl: "https://t.me/zackmans",
+            showAdAttribution: true,
+            renderLargerThumbnail: false         
+        },
+        buttons: [
+            {
+                name: "cta_url",
+                buttonParamsJson: JSON.stringify({
+                    display_text: "Telegram",
+                    url: "https://t.me/zackmans",
+                    merchant_url: "https://t.me/zackmans"
+                })
+            }
+        ]
+    }
+}, { quoted: m });
+```
+
+### Interactive Message with Document Buffer (Simple)
+Send interactive messages with document from buffer (file system) without contextInfo and externalAdReply - **Note: Documents only support buffer**:
+
+```javascript
+await sock.sendMessage(jid, {
+    interactiveMessage: {
+        title: "Hello World",
+        footer: "telegram: @zackmans",
+        document: fs.readFileSync("./package.json"),
+        mimetype: "application/pdf",
+        fileName: "zackmans.pdf",
+        jpegThumbnail: fs.readFileSync("./document.jpeg"),
+        buttons: [
+            {
+                name: "cta_url",
+                buttonParamsJson: JSON.stringify({
+                    display_text: "Telegram",
+                    url: "https://t.me/zackmans",
+                    merchant_url: "https://t.me/zackmans"
+                })
+            }
+        ]
+    }
+}, { quoted: m });
+```
+
+### Request Payment Message
+Send payment request messages with custom background and sticker:
+
+```javascript
+let quotedType = m.quoted?.mtype || '';
+let quotedContent = JSON.stringify({ [quotedType]: m.quoted }, null, 2);
+
+await sock.sendMessage(jid, {
+    requestPaymentMessage: {
+        currency: "IDR",
+        amount: 10000000,
+        from: m.sender,
+        sticker: JSON.parse(quotedContent),
+        background: {
+            id: "100",
+            fileLength: "0",
+            width: 1000,
+            height: 1000,
+            mimetype: "image/webp",
+            placeholderArgb: 0xFF00FFFF,
+            textArgb: 0xFFFFFFFF,     
+            subtextArgb: 0xFFAA00FF   
+        }
+    }
+}, { quoted: m });
+```
+
 ## Modify Messages
 
 ### Deleting Messages (for everyone)
 
-```ts
+```javascript
 const msg = await sock.sendMessage(jid, { text: 'hello word' })
 await sock.sendMessage(jid, { delete: msg.key })
 ```
@@ -737,7 +1036,7 @@ await sock.sendMessage(jid, { delete: msg.key })
 
 - Send message with custom id
 
-```ts
+```javascript
 await sock.sendMessage(jid, {
     text: "ini pesan dari zackmans"
 }, { quoted: m, msgId: "ZackMans" })
@@ -746,7 +1045,7 @@ await sock.sendMessage(jid, {
 ### Editing Messages
 
 - You can pass all editable contents here
-```ts
+```javascript
 await sock.sendMessage(jid, {
       text: 'updated text goes here',
       edit: response.key,
@@ -762,9 +1061,9 @@ await sock.sendMessage(jid, {
 ### Downloading Media Messages
 
 If you want to save the media you received
-```ts
+```javascript
 import { createWriteStream } from 'fs'
-import { downloadMediaMessage, getContentType } from '@whiskeysockets/baileys'
+import { downloadMediaMessage, getContentType } from '@zackmans/baileys'
 
 sock.ev.on('messages.upsert', async ({ [m] }) => {
     if (!m.message) return // if there is no text or media message
@@ -794,7 +1093,7 @@ sock.ev.on('messages.upsert', async ({ [m] }) => {
 ### Re-upload Media Message to Whatsapp
 
 - WhatsApp automatically removes old media from their servers. For the device to access said media -- a re-upload is required by another device that has it. This can be accomplished using: 
-```ts
+```javascript
 await sock.updateMediaMessage(msg)
 ```
 
@@ -802,7 +1101,7 @@ await sock.updateMediaMessage(msg)
 
 - You can obtain `callId` and `callFrom` from `call` event
 
-```ts
+```javascript
 await sock.rejectCall(callId, callFrom)
 ```
 
@@ -813,7 +1112,7 @@ await sock.rejectCall(callId, callFrom)
 - You cannot mark an entire 'chat' read as it were with Baileys Web.
 This means you have to keep track of unread messages.
 
-```ts
+```javascript
 const key: WAMessageKey
 // can pass multiple keys to read multiple messages as well
 await sock.readMessages([key])
@@ -828,7 +1127,7 @@ On a `WAMessage`, the `messageID` can be accessed using ```messageID = message.k
 - The presence expires after about 10 seconds.
 - This lets the person/group with `jid` know whether you're online, offline, typing etc. 
 
-```ts
+```javascript
 await sock.sendPresenceUpdate('available', jid) 
 ```
 
@@ -843,7 +1142,7 @@ WA uses an encrypted form of communication to send chat/app updates. This has be
 > If you mess up one of your updates, WA can log you out of all your devices and you'll have to log in again.
 
 ### Archive a Chat
-```ts
+```javascript
 const lastMsgInChat = await getLastMessageInChat(jid) // implement this on your end
 await sock.chatModify({ archive: true, lastMessages: [lastMsgInChat] }, jid)
 ```
@@ -857,21 +1156,21 @@ await sock.chatModify({ archive: true, lastMessages: [lastMsgInChat] }, jid)
 | 8h     | 86.400.000     |
 | 7d     | 604.800.000    |
 
-```ts
+```javascript
 // mute for 8 hours
 await sock.chatModify({ mute: 8 * 60 * 60 * 1000 }, jid)
 // unmute
 await sock.chatModify({ mute: null }, jid)
 ```
 ### Mark a Chat Read/Unread
-```ts
+```javascript
 const lastMsgInChat = await getLastMessageInChat(jid) // implement this on your end
 // mark it unread
 await sock.chatModify({ markRead: false, lastMessages: [lastMsgInChat] }, jid)
 ```
 
 ### Delete a Message for Me
-```ts
+```javascript
 await sock.chatModify(
     {
         clear: {
@@ -889,7 +1188,7 @@ await sock.chatModify(
 
 ```
 ### Delete a Chat
-```ts
+```javascript
 const lastMsgInChat = await getLastMessageInChat(jid) // implement this on your end
 await sock.chatModify({
         delete: true,
@@ -904,7 +1203,7 @@ await sock.chatModify({
 )
 ```
 ### Pin/Unpin a Chat
-```ts
+```javascript
 await sock.chatModify({
         pin: true // or `false` to unpin
     },
@@ -912,7 +1211,7 @@ await sock.chatModify({
 )
 ```
 ### Star/Unstar a Message
-```ts
+```javascript
 await sock.chatModify({
         star: {
             messages: [
@@ -941,7 +1240,7 @@ await sock.chatModify({
 
 - You need to pass in **Seconds**, default is 7 days
 
-```ts
+```javascript
 // turn on disappearing messages
 await sock.sendMessage(
     jid, 
@@ -962,7 +1261,7 @@ await sock.sendMessage(
 ## User Querys
 
 ### Check If ID Exists in Whatsapp
-```ts
+```javascript
 const [result] = await sock.onWhatsApp(jid)
 if (result.exists) console.log (`${jid} exists on WhatsApp, as jid: ${result.jid}`)
 ```
@@ -970,7 +1269,7 @@ if (result.exists) console.log (`${jid} exists on WhatsApp, as jid: ${result.jid
 ### Query Chat History (groups too)
 
 - You need to have oldest message in chat
-```ts
+```javascript
 const msg = await getOldestMessageInChat(jid) // implement this on your end
 await sock.fetchMessageHistory(
     50, //quantity (max: 50 per query)
@@ -981,14 +1280,14 @@ await sock.fetchMessageHistory(
 - Messages will be received in `messaging.history-set` event
 
 ### Fetch Status
-```ts
+```javascript
 const status = await sock.fetchStatus(jid)
 console.log('status: ' + status)
 ```
 
 ### Fetch Profile Picture (groups too)
 - To get the display picture of some person/group
-```ts
+```javascript
 // for low res picture
 const ppUrl = await sock.profilePictureUrl(jid)
 console.log(ppUrl)
@@ -998,13 +1297,13 @@ const ppUrl = await sock.profilePictureUrl(jid, 'image')
 ```
 
 ### Fetch Bussines Profile (such as description or category)
-```ts
+```javascript
 const profile = await sock.getBusinessProfile(jid)
 console.log('business description: ' + profile.description + ', category: ' + profile.category)
 ```
 
 ### Fetch Someone's Presence (if they're typing or online)
-```ts
+```javascript
 // the presence update is fetched and called here
 sock.ev.on('presence.update', console.log)
 
@@ -1015,11 +1314,11 @@ await sock.presenceSubscribe(jid)
 ## Change Profile
 
 ### Change Profile Status
-```ts
+```javascript
 await sock.updateProfileStatus('Hello World!')
 ```
 ### Change Profile Name
-```ts
+```javascript
 await sock.updateProfileName('My name')
 ```
 ### Change Display Picture (groups too)
@@ -1028,11 +1327,11 @@ await sock.updateProfileName('My name')
 > [!NOTE]
 > Like media messages, you can pass `{ stream: Stream }` or `{ url: Url }` or `Buffer` directly, you can see more [here](https://baileys.whiskeysockets.io/types/WAMediaUpload.html)
 
-```ts
+```javascript
 await sock.updateProfilePicture(jid, { url: './new-profile-picture.jpeg' })
 ```
 ### Remove display picture (groups too)
-```ts
+```javascript
 await sock.removeProfilePicture(jid)
 ```
 
@@ -1041,14 +1340,14 @@ await sock.removeProfilePicture(jid)
 - To change group properties you need to be admin
 
 ### Create a Group
-```ts
+```javascript
 // title & participants
 const group = await sock.groupCreate('My Fab Group', ['1234@s.whatsapp.net', '4564@s.whatsapp.net'])
 console.log('created group with id: ' + group.gid)
 await sock.sendMessage(group.id, { text: 'hello there' }) // say hello to everyone on the group
 ```
 ### Add/Remove or Demote/Promote
-```ts
+```javascript
 // id & people to add to the group (will throw error if it fails)
 await sock.groupParticipantsUpdate(
     jid, 
@@ -1057,15 +1356,15 @@ await sock.groupParticipantsUpdate(
 )
 ```
 ### Change Subject (name)
-```ts
+```javascript
 await sock.groupUpdateSubject(jid, 'New Subject!')
 ```
 ### Change Description
-```ts
+```javascript
 await sock.groupUpdateDescription(jid, 'New Description!')
 ```
 ### Change Settings
-```ts
+```javascript
 // only allow admins to send messages
 await sock.groupSettingUpdate(jid, 'announcement')
 // allow everyone to send messages
@@ -1076,49 +1375,49 @@ await sock.groupSettingUpdate(jid, 'unlocked')
 await sock.groupSettingUpdate(jid, 'locked')
 ```
 ### Leave a Group
-```ts
+```javascript
 // will throw error if it fails
 await sock.groupLeave(jid)
 ```
 ### Get Invite Code
 - To create link with code use `'https://chat.whatsapp.com/' + code`
-```ts
+```javascript
 const code = await sock.groupInviteCode(jid)
 console.log('group code: ' + code)
 ```
 ### Revoke Invite Code
-```ts
+```javascript
 const code = await sock.groupRevokeInvite(jid)
 console.log('New group code: ' + code)
 ```
 ### Join Using Invitation Code
 - Code can't have `https://chat.whatsapp.com/`, only code
-```ts
+```javascript
 const response = await sock.groupAcceptInvite(code)
 console.log('joined to: ' + response)
 ```
 ### Get Group Info by Invite Code
-```ts
+```javascript
 const response = await sock.groupGetInviteInfo(code)
 console.log('group information: ' + response)
 ```
 ### Query Metadata (participants, name, description...)
-```ts
+```javascript
 const metadata = await sock.groupMetadata(jid) 
 console.log(metadata.id + ', title: ' + metadata.subject + ', description: ' + metadata.desc)
 ```
 ### Join using `groupInviteMessage`
-```ts
+```javascript
 const response = await sock.groupAcceptInviteV4(jid, groupInviteMessage)
 console.log('joined to: ' + response)
 ```
 ### Get Request Join List
-```ts
+```javascript
 const response = await sock.groupRequestParticipantsList(jid)
 console.log(response)
 ```
 ### Approve/Reject Request Join
-```ts
+```javascript
 const response = await sock.groupRequestParticipantsUpdate(
     jid, // group id
     ['abcd@s.whatsapp.net', 'efgh@s.whatsapp.net'],
@@ -1127,7 +1426,7 @@ const response = await sock.groupRequestParticipantsUpdate(
 console.log(response)
 ```
 ### Get All Participating Groups Metadata
-```ts
+```javascript
 const response = await sock.groupFetchAllParticipating()
 console.log(response)
 ```
@@ -1142,12 +1441,12 @@ console.log(response)
 | 7d     | 604.800    |
 | 90d    | 7.776.000  |
 
-```ts
+```javascript
 await sock.groupToggleEphemeral(jid, 86400)
 ```
 
 ### Change Add Mode
-```ts
+```javascript
 await sock.groupMemberAddMode(
     jid,
     'all_member_add' // or 'admin_add'
@@ -1157,47 +1456,47 @@ await sock.groupMemberAddMode(
 ## Privacy
 
 ### Block/Unblock User
-```ts
+```javascript
 await sock.updateBlockStatus(jid, 'block') // Block user
 await sock.updateBlockStatus(jid, 'unblock') // Unblock user
 ```
 ### Get Privacy Settings
-```ts
+```javascript
 const privacySettings = await sock.fetchPrivacySettings(true)
 console.log('privacy settings: ' + privacySettings)
 ```
 ### Get BlockList
-```ts
+```javascript
 const response = await sock.fetchBlocklist()
 console.log(response)
 ```
 ### Update LastSeen Privacy
-```ts
+```javascript
 const value = 'all' // 'contacts' | 'contact_blacklist' | 'none'
 await sock.updateLastSeenPrivacy(value)
 ```
 ### Update Online Privacy
-```ts
+```javascript
 const value = 'all' // 'match_last_seen'
 await sock.updateOnlinePrivacy(value)
 ```
 ### Update Profile Picture Privacy
-```ts
+```javascript
 const value = 'all' // 'contacts' | 'contact_blacklist' | 'none'
 await sock.updateProfilePicturePrivacy(value)
 ```
 ### Update Status Privacy
-```ts
+```javascript
 const value = 'all' // 'contacts' | 'contact_blacklist' | 'none'
 await sock.updateStatusPrivacy(value)
 ```
 ### Update Read Receipts Privacy
-```ts
+```javascript
 const value = 'all' // 'none'
 await sock.updateReadReceiptsPrivacy(value)
 ```
 ### Update Groups Add Privacy
-```ts
+```javascript
 const value = 'all' // 'contacts' | 'contact_blacklist'
 await sock.updateGroupsAddPrivacy(value)
 ```
@@ -1212,16 +1511,64 @@ await sock.updateGroupsAddPrivacy(value)
 | 7d     | 604.800    |
 | 90d    | 7.776.000  |
 
-```ts
+```javascript
 const ephemeral = 86400 
 await sock.updateDefaultDisappearingMode(ephemeral)
 ```
 
 ## Broadcast Lists & Stories
 
+### Send Group Stories
+- Send group story messages with media:
+```javascript
+await sock.sendMessage(jid,
+    {
+        groupStatus: {
+            image: { url: "your url" },
+            caption: "First"
+        }
+    }
+)
+```
+- send non-media group story messages:
+```javascript
+await sock.sendMessage(jid,
+    {
+        groupStatus: {
+            text: "This is Story",
+            backgroundColor: "#fffffff",
+            font: 1
+        }
+    }
+)
+```
+
+### Send Stories With Mentions
+- Send story messages with media:
+```javascript
+await sock.sendStatusMentions(jid,
+    {
+        image: { url: "your url" },
+        caption: "First",
+        jidList: ["62827xx@s.whatsapp.net"]
+    }
+)
+```
+- send non-media story messages:
+```javascript
+await sock.sendStatusMentions(jid,
+    {
+        text: "This is Story",
+        backgroundColor: "#fffffff",
+        font: 1,
+        jidList: ["62827xx@s.whatsapp.net"]
+    }
+)
+```
+
 ### Send Broadcast & Stories
 - Messages can be sent to broadcasts & stories. You need to add the following message options in sendMessage, like this:
-```ts
+```javascript
 await sock.sendMessage(
     jid,
     {
@@ -1247,7 +1594,7 @@ await sock.sendMessage(
 - Right now, WA Web does not support creating broadcast lists, but you can still delete them.
 - Broadcast IDs are in the format `12345678@broadcast`
 ### Query a Broadcast List's Recipients & Name
-```ts
+```javascript
 const bList = await sock.getBroadcastListInfo('1234@broadcast')
 console.log (`list name: ${bList.name}, recps: ${bList.recipients}`)
 ```
@@ -1257,7 +1604,7 @@ Baileys is written with custom functionality in mind. Instead of forking the pro
 
 ### Enabling Debug Level in Baileys Logs
 First, enable the logging of unhandled messages from WhatsApp by setting:
-```ts
+```javascript
 const sock = makeWASocket({
     logger: P({ level: 'debug' }),
 })
@@ -1311,7 +1658,7 @@ The `'frame'` is what the message received is, it has three components:
 > [!TIP]
 > Recommended to see `onMessageReceived` function in `socket.ts` file to understand how websockets events are fired
 
-```ts
+```javascript
 // for any message with tag 'edge_routing'
 sock.ws.on('CB:edge_routing', (node: BinaryNode) => { })
 
