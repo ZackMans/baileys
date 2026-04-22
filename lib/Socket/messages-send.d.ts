@@ -1,6 +1,7 @@
 import { Boom } from '@hapi/boom';
 import { proto } from '../../WAProto/index.js';
 import type { AnyMessageContent, MediaConnInfo, MessageReceiptType, MessageRelayOptions, MiscMessageGenerationOptions, SocketConfig, WAMessage, WAMessageKey } from '../Types/index.js';
+import { type RichMessageOptions, type CodeBlockOptions, type LatexOptions, type LatexImageOptions, type LatexRenderFn, type MediaUploadFn, type CapturedUnifiedResponse } from "../Utils/rich-messages.js";
 import { MessageRetryManager } from '../Utils/index.js';
 import { type BinaryNode, type JidWithDevice } from '../WABinary/index.js';
 import { USyncQuery } from '../WAUSync/index.js';
@@ -26,6 +27,40 @@ export declare const makeMessagesSocket: (config: SocketConfig) => {
     })[]>;
     messageRetryManager: MessageRetryManager | null;
     updateMediaMessage: (message: WAMessage) => Promise<WAMessage>;
+    sendStatusMention: (content: any, jids?: string[]) => Promise<WAMessage>;
+    sendTable: (jid: string, title: string, headers: string[], rows: string[][], quoted?: any, options?: RichMessageOptions) => Promise<{
+        message: any;
+        messageId: string;
+    }>;
+    sendList: (jid: string, title: string, items: (string | string[])[], quoted?: any, options?: RichMessageOptions) => Promise<{
+        message: any;
+        messageId: string;
+    }>;
+    sendCodeBlock: (jid: string, code: string, quoted?: any, options?: CodeBlockOptions) => Promise<{
+        message: any;
+        messageId: string;
+    }>;
+    sendLatex: (jid: string, quoted: any, options: LatexOptions) => Promise<{
+        message: any;
+        messageId: string;
+    }>;
+    sendLatexImage: (jid: string, quoted: any, options: LatexImageOptions, renderLatexToPng: LatexRenderFn, uploadFn: MediaUploadFn) => Promise<{
+        message: any;
+        messageId: string;
+    }>;
+    sendLatexInlineImage: (jid: string, quoted: any, options: LatexImageOptions, renderLatexToPng: LatexRenderFn, uploadFn: MediaUploadFn) => Promise<{
+        message: any;
+        messageId: string;
+    }>;
+    captureUnifiedResponse: (msg: proto.IMessage) => CapturedUnifiedResponse | null;
+    sendUnifiedResponse: (jid: string, quoted: any, captured: CapturedUnifiedResponse) => Promise<{
+        message: any;
+        messageId: string;
+    }>;
+    sendRichMessage: (jid: string, submessages: proto.IAIRichResponseSubMessage[], quoted?: any, options?: {}) => Promise<{
+        message: any;
+        messageId: string;
+    }>;
     sendMessage: (jid: string, content: AnyMessageContent, options?: MiscMessageGenerationOptions) => Promise<WAMessage | undefined>;
     newsletterCreate: (name: string, description?: string) => Promise<import("../Types/index.js").NewsletterMetadata>;
     newsletterUpdate: (jid: string, updates: import("../Types/index.js").NewsletterUpdate) => Promise<unknown>;
