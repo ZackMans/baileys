@@ -113,6 +113,11 @@ import makeWASocket from '@zackmans/baileys'
         - [Image Message](#image-message)
         - [View Once Message](#view-once-message)
         - [Album Message](#album-message)
+    - [AI Rich Response Message](#ai-response-message)
+        - [Table Message with Heading](#table-message-with-heading)
+        - [List Message without Heading](#list-message-without-heading)
+        - [Code Block Message with Syntax Highlighting](#code-block-message-with-syntax-highlighting)
+        - [Mixed Rich Message](#mixed-rich-message)
     - [Event Message](#event-message)
     - [Poll Result Message](#poll-result-message)
     - [Simple Interactive Message](#simple-interactive-message)
@@ -124,6 +129,7 @@ import makeWASocket from '@zackmans/baileys'
 - [Modify Messages](#modify-messages)
     - [Delete Messages (for everyone)](#deleting-messages-for-everyone)
     - [Custom Message ID](#custom-message-id)
+    - [AI Message ICON](#ai-message-icon)
     - [Edit Messages](#editing-messages)
 - [Manipulating Media Messages](#manipulating-media-messages)
     - [Thumbnail in Media Messages](#thumbnail-in-media-messages)
@@ -732,6 +738,114 @@ await sock.sendMessage(jid, {
 }, { quoted: m });
 ```
 
+### AI Rich Response Message
+Send Meta AI style messages — tables, code blocks with syntax highlighting, and rich text. All rendered via `botForwardedMessage` > `richResponseMessage`.
+
+#### Table Message with Heading
+
+```js
+await sock.sendTable(jid, 'Java vs JavaScript',
+  ['Feature', 'Java', 'JavaScript'],
+  [
+    ['Type', 'Compiled', 'Interpreted'],
+    ['Typing', 'Static', 'Dynamic'],
+    ['Main Use', 'Enterprise, Android', 'Web, Full-stack']
+  ],
+  quoted, // optional, pass message object for quoting
+  {
+    headerText: 'Here is a comparison:',  // text before table
+    footer: 'Hope this helps!'            // text after table
+  }
+)
+```
+
+#### List Message without Heading
+
+```js
+await sock.sendList(jid, 'Bot Info',
+  [
+    ['Nama', 'ZackMans AI'],
+    ['Versi', '1.5.0'],
+    ['Developer', 'Mans']
+  ],
+  quoted,
+  { footer: '© ZackMans' }
+)
+```
+
+#### Code Block Message with Syntax Highlighting
+
+```js
+await sock.sendCodeBlock(jid,
+  `const greeting = "Hello World"
+function sayHello(name) {
+    return greeting + " " + name
+}
+sayHello("ZackMans") // output: Hello World ZackMans`,
+  quoted,
+  {
+    language: 'javascript',  // default: 'javascript'
+    title: '📝 Example Code',
+    footer: 'Powered by ZackMans'
+  }
+)
+```
+
+**Supported languages:** `javascript`, `typescript`, `python` (auto keyword detection)
+
+#### Mixed Rich Message
+
+```js
+await sock.sendRichMessage(jid, [
+  { messageType: 2, messageText: 'Here is some info:' },
+  {
+    messageType: 4,
+    tableMetadata: {
+      title: 'Stats',
+      rows: [
+        { items: ['Metric', 'Value'], isHeading: true },
+        { items: ['Users', '1000'] },
+        { items: ['Uptime', '99.9%'] }
+      ]
+    }
+  },
+  { messageType: 2, messageText: 'And some code:' },
+  {
+    messageType: 5,
+    codeMetadata: {
+      codeLanguage: 'javascript',
+      codeBlocks: [{ highlightType: 0, codeContent: 'console.log("OK")' }]
+    }
+  }
+], quoted)
+```
+
+#### SubMessage Types
+
+| messageType | Name | Payload Field |
+|---|---|---|
+| 0 | UNKNOWN | — |
+| 1 | GRID_IMAGE | `gridImageMetadata` |
+| 2 | TEXT | `messageText` |
+| 3 | INLINE_IMAGE | `imageMetadata` |
+| 4 | TABLE | `tableMetadata` |
+| 5 | CODE | `codeMetadata` |
+| 6 | DYNAMIC | `dynamicMetadata` |
+| 7 | MAP | `mapMetadata` |
+| 8 | LATEX | `latexMetadata` |
+| 9 | CONTENT_ITEMS | `contentItemsMetadata` |
+
+#### Code Highlight Types
+
+| highlightType | Name | Color |
+|---|---|---|
+| 0 | DEFAULT | Normal text |
+| 1 | KEYWORD | `import`, `const`, `function` |
+| 2 | METHOD | Function/method calls |
+| 3 | STRING | String literals |
+| 4 | NUMBER | Numeric values |
+| 5 | COMMENT | Comments (`//`, `#`) |
+
 ### Event Message
 Create and send WhatsApp event invitations:
 
@@ -1040,6 +1154,14 @@ await sock.sendMessage(jid, { delete: msg.key })
 await sock.sendMessage(jid, {
     text: "ini pesan dari zackmans"
 }, { quoted: m, msgId: "ZackMans" })
+```
+
+### AI Message ICON
+
+- Send message with ai icon, if you want to turn off the automatic AI icon in private chat, use `{ alwaysAi: false }`
+
+```javascript
+await sock.sendMessage(jid, { text: "Hello World", ai: true, alwaysAi: false })
 ```
 
 ### Editing Messages
